@@ -1,0 +1,20 @@
+<aside class="recent-activity card recent-activity-panel">
+  <h3 class="card-title">
+    <span class="card-icon">🕐</span> Recent Activity
+  </h3>
+  {% if recent_shots %}
+    <ul class="activity-list">
+      {% for shot in recent_shots %}
+        <li class="activity-item">
+          <a href="{{ url_for('shots.edit_shot', shot_id=shot.id) }}" class="activity-link">
+            <span class="activity-club">{{ shot.club }}</span>
+            <span class="activity-distance">{{ shot.distance }} yds</span>
+            <span class="activity-time">{{ format_datetime(shot.shot_datetime) }}</span>
+          </a>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="empty-text">No shots logged yet. <a href="{{ url_for('shots.add_shot') }}">Log your first shot!</a></p>
+  {% endif %}
+</aside>

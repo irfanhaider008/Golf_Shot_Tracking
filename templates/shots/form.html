@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}{{ form_title }} — {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="page-scroll">
+<div class="page-header page-header-compact">
+  <div>
+    <h1>{{ form_title }}</h1>
+    <p class="page-subtitle">Record your shot details below</p>
+  </div>
+</div>
+
+<div class="card form-card">
+  {% include 'components/shot_form.html' %}
+</div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+{% endblock %}

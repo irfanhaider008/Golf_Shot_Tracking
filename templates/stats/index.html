@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+{% block title %}Statistics — {{ app_name }}{% endblock %}
+
+{% block extra_head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="page-scroll">
+<div class="page-header page-header-compact">
+  <div>
+    <h1>Statistics</h1>
+    <p class="page-subtitle">Per-club performance analysis</p>
+  </div>
+</div>
+
+{% if summary.total_shots %}
+<div class="stats-summary">
+  <div class="stat-card">
+    <span class="stat-label">Total Shots</span>
+    <span class="stat-value">{{ summary.total_shots }}</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Overall Avg</span>
+    <span class="stat-value">{{ summary.overall_avg }} yds</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Longest</span>
+    <span class="stat-value">{{ summary.overall_max }} yds</span>
+  </div>
+  <div class="stat-card stat-card-favorite">
+    <span class="stat-label">⭐ Favorite Club</span>
+    {% if favorite %}
+      <span class="stat-value">{{ favorite.club }}</span>
+      <span class="stat-detail">{{ favorite.shot_count }} shots</span>
+    {% else %}
+      <span class="stat-value">—</span>
+    {% endif %}
+  </div>
+</div>
+
+<div class="charts-grid">
+  <div class="card chart-card">
+    <h3 class="card-title">{{ project.charts.pie.label }}</h3>
+    <div class="chart-container">
+      <canvas id="pieChart"></canvas>
+    </div>
+  </div>
+  <div class="card chart-card">
+    <h3 class="card-title">{{ project.charts.bar.label }}</h3>
+    <div class="chart-container">
+      <canvas id="barChart"></canvas>
+    </div>
+  </div>
+  <div class="card chart-card chart-card-wide">
+    <h3 class="card-title">{{ project.charts.line.label }}</h3>
+    <div class="chart-container">
+      <canvas id="lineChart"></canvas>
+    </div>
+  </div>
+</div>
+
+<div class="card table-card">
+  <h3 class="card-title">Per-Club Breakdown</h3>
+  <div class="table-responsive">
+    <table class="shot-table stats-table">
+      <thead>
+        <tr>
+          <th>Club</th>
+          <th>Shots</th>
+          <th>Avg Distance</th>
+          <th>Min</th>
+          <th>Max</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for stat in club_stats %}
+          <tr {% if favorite and stat.club == favorite.club %}class="favorite-row"{% endif %}>
+            <td>
+              <span class="club-badge">{{ stat.club }}</span>
+              {% if favorite and stat.club == favorite.club %}
+                <span class="favorite-star" title="Favorite club">⭐</span>
+              {% endif %}
+            </td>
+            <td>{{ stat.shot_count }}</td>
+            <td>{{ stat.avg_distance }} yds</td>
+            <td>{{ stat.min_distance }} yds</td>
+            <td>{{ stat.max_distance }} yds</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% else %}
+<div class="empty-state card">
+  <span class="empty-icon">📊</span>
+  <h3>No statistics yet</h3>
+  <p>Log some shots to see your performance analytics.</p>
+  <a href="{{ url_for('shots.add_shot') }}" class="btn btn-primary">Log a Shot</a>
+</div>
+{% endif %}
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  window.CHART_DATA = {{ chart_data | tojson }};
+  window.CHART_COLORS = {{ project.charts.pie.colors | tojson }};
+  window.CHART_LABELS = {
+    pie: {{ project.charts.pie.label | tojson }},
+    bar: {{ project.charts.bar.label | tojson }},
+    line: {{ project.charts.line.label | tojson }}
+  };
+</script>
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+{% endblock %}

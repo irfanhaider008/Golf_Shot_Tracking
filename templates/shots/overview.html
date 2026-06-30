@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+{% block main_class %}container container-wide{% endblock %}
+{% block title %}Overview — {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="shots-page">
+<div class="page-header page-header-compact">
+  <div>
+    <h1>Shot Overview</h1>
+    <p class="page-subtitle">{{ total }} shot{{ 's' if total != 1 else '' }} logged</p>
+  </div>
+  <div class="header-actions">
+    <a href="{{ url_for('export.export_csv', club=club_filter, search=search, sort=sort) }}"
+       class="btn btn-secondary">Export CSV</a>
+    <a href="{{ url_for('shots.add_shot') }}" class="btn btn-primary">+ Log Shot</a>
+  </div>
+</div>
+
+<div class="overview-layout">
+  <div class="overview-main">
+  <div class="card filters-card filters-card-compact">
+    <form method="get" class="filters-form" action="{{ url_for('shots.overview') }}">
+      <div class="filter-group">
+        <label for="club">Filter by Club</label>
+        <select id="club" name="club" onchange="this.form.submit()">
+          <option value="">All Clubs</option>
+          {% for c in project.clubs %}
+            <option value="{{ c }}" {% if club_filter == c %}selected{% endif %}>{{ c }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label for="search">Search Notes</label>
+        <input type="search" id="search" name="search" value="{{ search }}"
+               placeholder="Search shot notes…">
+      </div>
+
+      <div class="filter-group">
+        <label for="sort">Sort By</label>
+        <select id="sort" name="sort" onchange="this.form.submit()">
+          {% for opt in project.sort_options %}
+            <option value="{{ opt.value }}" {% if sort == opt.value %}selected{% endif %}>{{ opt.label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label for="per_page">Per Page</label>
+        <select id="per_page" name="per_page" onchange="this.form.submit()">
+          {% for n in project.pagination.per_page_options %}
+            <option value="{{ n }}" {% if per_page == n %}selected{% endif %}>{{ n }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <button type="submit" class="btn btn-secondary btn-sm">Apply</button>
+      {% if club_filter or search %}
+        <a href="{{ url_for('shots.overview') }}" class="btn btn-ghost btn-sm">Clear Filters</a>
+      {% endif %}
+    </form>
+  </div>
+
+  <div class="card table-card table-card-overview">
+    {% if shots %}
+      <div class="table-panel">
+        <table class="shot-table shot-table-overview">
+          <thead>
+            <tr>
+              <th>Date & Time</th>
+              <th>Club</th>
+              <th>Distance</th>
+              <th>Deviation</th>
+              <th>Surface</th>
+              <th>Ball</th>
+              <th>Notes</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for shot in shots %}
+              <tr>
+                <td>{{ format_datetime(shot.shot_datetime) }}</td>
+                <td><span class="club-badge">{{ shot.club }}</span></td>
+                <td class="distance-cell">{{ shot.distance }} yds</td>
+                <td>{{ format_deviation(shot.deviation) }}</td>
+                <td>{{ shot.surface or '—' }}</td>
+                <td>{{ shot.ball_type or '—' }}</td>
+                <td class="notes-cell">{{ shot.notes or '—' }}</td>
+                <td class="actions-cell">
+                  <a href="{{ url_for('shots.edit_shot', shot_id=shot.id) }}" class="btn btn-ghost btn-xs">Edit</a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="table-footer">
+        <span class="table-info">Showing page {{ page }} of {{ total_pages }}</span>
+        {% include 'components/pagination.html' %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <span class="empty-icon">🏌️</span>
+        <h3>No shots found</h3>
+        <p>{% if club_filter or search %}Try adjusting your filters or{% else %}Start by{% endif %} logging your first shot.</p>
+        <a href="{{ url_for('shots.add_shot') }}" class="btn btn-primary">Log a Shot</a>
+      </div>
+    {% endif %}
+  </div>
+  </div>
+
+  <div class="overview-sidebar">
+    {% include 'components/recent_activity.html' %}
+  </div>
+</div>
+</div>
+{% endblock %}

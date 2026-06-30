@@ -1,0 +1,35 @@
+<nav class="navbar">
+  <div class="container navbar-inner">
+    <a href="{{ url_for('shots.overview') }}" class="navbar-brand">
+      <span class="brand-icon">⛳</span>
+      <span class="brand-text">{{ app_name }}</span>
+    </a>
+
+    <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">
+      <span></span><span></span><span></span>
+    </button>
+
+    <div class="navbar-links" id="navbarLinks">
+      <a href="{{ url_for('shots.overview') }}"
+         class="nav-link {% if request.endpoint == 'shots.overview' %}active{% endif %}">
+        Overview
+      </a>
+      <a href="{{ url_for('shots.add_shot') }}"
+         class="nav-link {% if request.endpoint == 'shots.add_shot' %}active{% endif %}">
+        Log Shot
+      </a>
+      <a href="{{ url_for('stats.statistics') }}"
+         class="nav-link {% if request.endpoint == 'stats.statistics' %}active{% endif %}">
+        Statistics
+      </a>
+      <a href="{{ url_for('export.export_csv') }}"
+         class="nav-link nav-link-export">
+        Export CSV
+      </a>
+      <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode">
+        <span class="theme-icon-light">☀️</span>
+        <span class="theme-icon-dark">🌙</span>
+      </button>
+    </div>
+  </div>
+</nav>
